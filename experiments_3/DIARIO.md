@@ -217,3 +217,28 @@ Para valorar el efecto de reducir el tamaño del lote, comparamos los resultados
 **Decisión.** Los resultados muestran una mejora con el lote de 4 partidas respecto a la iteración 7, en la que utilizamos 32. Esto apunta a que realizar más actualizaciones con el mismo presupuesto de pasos puede favorecer el aprendizaje. Sin embargo, no conseguimos superar los resultados de la iteración 2 y tampoco podemos afirmar que un lote de 4 sea mejor que uno de 8, ya que solo hemos utilizado dos semillas. Además, cambiar el tamaño del lote modifica tanto el número de actualizaciones como la variabilidad del gradiente, por lo que no podemos separar ambos efectos con estos experimentos. Por tanto, mantenemos el lote de 8 partidas como configuración de referencia para las siguientes pruebas.
 
 ---
+
+## Iteración 9 · `it09_lr_bajo`
+
+**Hipótesis.** La iteración 7 sugiere que reducir la velocidad de aprendizaje puede dificultar que REINFORCE aprenda dentro del presupuesto de 100.000 pasos. Queremos comprobar si reducir directamente el learning rate a casi un tercio hace el entrenamiento más estable, aunque avance más despacio. Usaremos la iteración 2 como referencia, manteniendo el lote en 8 para cambiar una sola variable.
+
+**Cambio.** Reducimos el learning rate de `0.001` a `0.0003` con `--lr 0.0003`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, 8 partidas por lote y sin baseline. La comparación principal es con `it02_peligro`.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 8 --lr 0.0003 --seeds 0,1 --steps 100000 --tag it09_lr_bajo
+```
+
+**Predicción.** No quedó registrada por escrito antes del lanzamiento. La expectativa asociada a la hipótesis era que el learning rate menor hiciera el entrenamiento más estable, pero más lento; esto no cuenta como una predicción previa documentada.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it09_lr_bajo | REINFORCE | custom | sparse | 2 | 100.273 | 0,72 | [0,55, 0,90] | 0,72 | 1 % | 1 % | 98 % |
+
+- En la última evaluación, la semilla 0 obtuvo 0,50 manzanas y la semilla 1 obtuvo 1,05.
+- Con `--watch`, ambas semillas dan [1, 0, 0] y terminan por hambre en las tres partidas observadas.
+
+Frente a la iteración 2, que obtuvo 9,48 manzanas por partida con `lr 0.001`, esta configuración obtuvo 0,72. Las evaluaciones terminaron principalmente por hambre. Aunque el resultado es claramente inferior en estas dos semillas, la muestra pequeña no permite generalizar con seguridad. Tampoco se ha probado si un entrenamiento de 200.000 pasos permitiría recuperar terreno.
+
+**Decisión.** Se descarta `lr 0.0003` para el presupuesto de 100.000 pasos: con esta configuración el agente no aprendió a llegar a la manzana de forma consistente. La iteración 7 también obtuvo un rendimiento bajo, pero allí se cambió el tamaño del lote; por tanto, no podemos atribuir ambos resultados a una misma causa ni concluir que el límite sea únicamente la velocidad de aprendizaje.
