@@ -132,7 +132,7 @@ Para valorar el efecto del baseline, comparamos los resultados con los de la ite
 
 Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 3,69 manzanas por partida. Además, las dos semillas presentan resultados muy diferentes y el hambre sigue siendo la principal causa de finalización, con un 84 % de las partidas.
 
-**Decisión.** Descartamos esta configuración por el momento, ya que no conseguimos mejorar los resultados ni reducir las diferencias entre semillas. Sin embargo, no descartamos definitivamente el uso del baseline, porque solo hemos probado dos semillas. Más adelante realizaremos una comparación con cinco semillas y 200.000 pasos para comprobar si realmente aporta alguna mejora. Mientras tanto, mantenemos la observación de 10 dimensiones de la iteración 2 como referencia y continuamos con las siguientes pruebas.
+**Decisión.** Los resultados no confirman nuestra hipótesis de que el baseline ayudaría a reducir la variabilidad y estabilizar el aprendizaje. Sin embargo, tampoco podemos descartarlo definitivamente, ya que solo hemos utilizado dos semillas y los resultados pueden variar bastante entre ejecuciones. Por ello, mantendremos pendiente una comparación con cinco semillas y 200.000 pasos para comprobar si realmente aporta alguna mejora. Mientras tanto, conservamos la observación de 10 dimensiones de la iteración 2 como referencia y continuamos con las siguientes pruebas.
 
 ---
 
@@ -158,7 +158,7 @@ Para valorar esta modificación, comparamos los resultados con los de la iteraci
 
 Los resultados empeoran considerablemente respecto a la iteración 2, pasando de 9,48 a 1,75 manzanas por partida. Además, las muertes por hambre aumentan del 49 % al 95 %, mientras que las muertes por colisión con el cuerpo bajan del 50 % al 4 %. Con `--watch`, las seis partidas terminan por hambre: seed 0 [1, 4, 0] y seed 1 [1, 3, 1]. En ambas semillas se observa un comportamiento parecido, con dificultades para conseguir manzanas.
 
-**Decisión.** Descartamos esta modificación, ya que los resultados muestran que eliminar la dirección actual empeora considerablemente el aprendizaje. Por tanto, mantenemos la observación de 10 dimensiones de la iteración 2. Una posible explicación es que los indicadores de peligro no permiten distinguir qué dirección corresponde al cuello de la serpiente cuando también hay una pared o parte del cuerpo cerca. Sin esa información, al agente le puede resultar más difícil mantener una trayectoria adecuada hacia la manzana. No obstante, esta explicación todavía no está comprobada. También debemos tener en cuenta que solo hemos utilizado dos semillas y que la iteración 2 pudo obtener resultados especialmente favorables. Por ello, sería necesario confirmar la diferencia con más ejecuciones. En las siguientes iteraciones volveremos a utilizar la observación de la iteración 2 y probaremos cambios en los hiperparámetros para intentar mejorar la estabilidad del aprendizaje.
+**Decisión.** Descartamos esta modificación, ya que los resultados muestran que eliminar la dirección actual empeora considerablemente el aprendizaje. Por tanto, mantenemos la observación de 10 dimensiones de la iteración 2. Una posible explicación es que los indicadores de peligro no permiten distinguir qué dirección corresponde al cuello de la serpiente cuando también hay una pared o parte del cuerpo cerca. Sin esa información, al agente le puede resultar más difícil mantener una trayectoria adecuada hacia la manzana. No obstante, debemos tener en cuenta que solo hemos utilizado dos semillas y que la iteración 2 pudo obtener resultados especialmente favorables. De hecho, las iteraciones 4 y 5, que también utilizan la observación de 10 dimensiones, obtuvieron resultados inferiores. Por ello, aunque la ablación apunta a que la dirección aporta información importante, sería necesario confirmar el tamaño de este efecto con más ejecuciones. En las siguientes iteraciones volveremos a utilizar la observación de la iteración 2 y probaremos cambios en los hiperparámetros para intentar mejorar la estabilidad del aprendizaje.
 
 ---
 
@@ -187,5 +187,33 @@ Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 1,84 manza
 **Decisión.** Descartamos el uso de lotes de 32 partidas con este presupuesto de entrenamiento, ya que no conseguimos mejorar los resultados ni reducir las diferencias entre semillas. Sin embargo, no podemos concluir que aumentar el tamaño del lote sea necesariamente perjudicial, porque este cambio también reduce aproximadamente cuatro veces el número de actualizaciones realizadas. Es posible que el principal problema sea que el aprendizaje avanza más lentamente, algo que podría explicar que la seed 1 empiece a mejorar bastante tarde. Por ello, en la siguiente iteración probaremos un lote más pequeño para comprobar si realizar más actualizaciones permite mejorar el aprendizaje.
 
 Además, en la seed 0 observamos que el agente repite continuamente un recorrido cerrado y termina por hambre. Una posible explicación es que la observación no incluye información sobre los pasos anteriores y que, durante la evaluación, se selecciona siempre la acción con mayor probabilidad mediante `argmax`. Esto puede favorecer que el agente repita el mismo recorrido. Es un comportamiento que hemos observado en varias iteraciones, donde el hambre sigue siendo una de las principales causas de finalización.
+
+---
+
+## Iteración 8 · `it08_lote4`
+
+**Hipótesis.** En la iteración 7 observamos que aumentar el tamaño del lote a 32 partidas empeoraba los resultados y que una de las semillas empezaba a aprender bastante tarde. Creemos que esto puede deberse a que, con el mismo presupuesto de entrenamiento, utilizar lotes más grandes reduce el número de actualizaciones y hace que el aprendizaje sea más lento. Por ello, queremos comprobar si reducir el tamaño del lote permite que el agente aprenda más rápido.
+
+**Cambio.** Reducimos el número de partidas por actualización de 8 a 4 mediante `--batch-episodes 4`. Mantenemos la observación de 10 dimensiones de la iteración 2, la recompensa sparse, no utilizamos baseline y conservamos el resto de parámetros. La comparación se realizará principalmente con la iteración 2 y también tendremos en cuenta los resultados de la iteración 7.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 4 --seeds 0,1 --steps 100000 --tag it08_lote4
+```
+
+**Predicción.** Esperamos que el agente consiga aprender más rápido y que las semillas empiecen a mejorar antes, aunque las curvas de aprendizaje podrían ser más irregulares debido al menor tamaño del lote. Esperamos conseguir entre 5 y 10 manzanas por partida, aunque las muertes por hambre podrían seguir siendo frecuentes.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it08_lote4 | REINFORCE | custom | sparse | 2 | 100.171 | 7,64 | [4,52, 10,77] | 7,64 | 0 % | 22 % | 78 % |
+
+- seed 0: alcanza 7,5 manzanas.
+- seed 1: alcanza 17,45 manzanas y sigue mejorando al llegar a los 100.000 pasos.
+- Con `--watch`: seed 0 [0, 19, 26] y ['hambre', 'cuerpo', 'cuerpo']; seed 1 [10, 10, 11] y ['cuerpo', 'hambre', 'hambre'].
+
+Para valorar el efecto de reducir el tamaño del lote, comparamos los resultados con los de las iteraciones 2 y 7. Frente a la iteración 7, el rendimiento mejora de 1,84 a 7,64 manzanas por partida. Sin embargo, respecto a la iteración 2, que obtuvo 9,48, los resultados son algo inferiores. Los intervalos de confianza se solapan ampliamente, por lo que no podemos afirmar que exista una diferencia clara entre ambas configuraciones.
+
+**Decisión.** Los resultados muestran una mejora con el lote de 4 partidas respecto a la iteración 7, en la que utilizamos 32. Esto apunta a que realizar más actualizaciones con el mismo presupuesto de pasos puede favorecer el aprendizaje. Sin embargo, no conseguimos superar los resultados de la iteración 2 y tampoco podemos afirmar que un lote de 4 sea mejor que uno de 8, ya que solo hemos utilizado dos semillas. Además, cambiar el tamaño del lote modifica tanto el número de actualizaciones como la variabilidad del gradiente, por lo que no podemos separar ambos efectos con estos experimentos. Por tanto, mantenemos el lote de 8 partidas como configuración de referencia para las siguientes pruebas.
 
 ---
