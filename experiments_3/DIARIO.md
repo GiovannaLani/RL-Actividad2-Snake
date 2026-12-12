@@ -369,7 +369,7 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0
  
 | Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| it114_gamma_0.995 | REINFORCE | custom | sparse | 2 | 100.033 | 6,67 | [4,88, 8,45] | 6,67 | 1 % | 28 % | 71 % |
+| it14_gamma_alto | REINFORCE | custom | sparse | 2 | 100.033 | 6,67 | [4,88, 8,45] | 6,67 | 1 % | 28 % | 71 % |
 
 **Decisión.** No se observa una mejora respecto a la iteración 2. Aunque se ha aumentado γ hasta 0,995, el resultado no indica que alargar el horizonte aporte ventajas claras con recompensa sparse. Con solo 2 semillas no se pueden extraer conclusiones definitivas, por lo que se mantiene γ = 0,99.
  
@@ -385,16 +385,40 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0
 python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --seeds 0,1 --steps 100000 --tag it15_recompensa_distancia
 ```
 
-**Predicción.** Escrita antes de lanzar. Esperaba mantener o superar 9,5 manzanas y reducir los finales por hambre frente al 52 % de la confirmación final.
+**Predicción.** Escrita antes de lanzar. Esperaba mantener o superar 9,5 manzanas y reducir los finales por hambre frente a la iteración 2.
 
 **Resultado.**
 
 | Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| it15_recompensa_distance | REINFORCE | custom | distance | 2 | 100.001 | 9,25 | [8,33, 10,17] | 9,25 | 1 % | 86 % | 13 % |
+| it15_recompensa_distancia | REINFORCE | custom | distance | 2 | 100.001 | 9,25 | [8,33, 10,17] | 9,25 | 1 % | 86 % | 13 % |
 
 La tabla usa la media de las últimas 3 evaluaciones por semilla. Las evaluaciones impresas al último checkpoint dieron 13,85 manzanas para la semilla 0 y 10,05 para la semilla 1. Frente a la iteración 2 (9,48 manzanas, 49 % hambre y 50 % cuerpo), la iteración 15 mantiene prácticamente las mismas manzanas (9,25), baja el hambre al 13 %, pero los finales por cuerpo suben al 86 %. La predicción se cumple parcialmente, reduce el hambre, pero no supera las manzanas de la referencia. Solo hay 2 semillas; no se compara el retorno porque la recompensa es distinta.
 
 **Decisión.** Resultado prometedor frente a sparse para reducir el hambre, pero no es una mejora global demostrada, los finales se desplazan principalmente a choques con el cuerpo. Confirmar con más semillas y un control sparse emparejado antes de decidir.
+
+---
+
+## Iteración 16 · `it16_distance_mas_semillas`
+
+**Hipótesis.** Comprobar si el rendimiento de la it15 se mantiene con cinco semillas nuevas y el doble de pasos, alrededor de 9,5 manzanas por partida y menos finales por hambre que con la recompensa sparse.
+
+**Cambio.** Confirmación de la misma configuración `distance` de la it15; se amplía el presupuesto a 200 000 pasos y se usan las semillas 2–6. La observación custom de 10 dimensiones y REINFORCE sin baseline se mantienen. Aún no se había ejecutado el control `sparse` con esas mismas semillas y pasos al lanzar it16.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --seeds 2-6 --steps 200000 --tag it16_distance_mas_semillas
+```
+
+**Predicción.** Escrita antes de lanzar. El objetivo era comprobar si se reproducía el resultado de it15 con más semillas.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it16_distance_mas_semillas | REINFORCE | custom | distance | 5 | 200.562 | 9,55 | [8,38, 10,74] | 9,57 | 0 % | 74 % | 26 % |
+
+La tabla usa la media de las últimas 3 evaluaciones de cada semilla. El promedio de 9,55 confirma que el nivel de manzanas de la iteración 15 (9,25) se mantiene; el hambre queda en 26 % y el 74 % acaba por cuerpo. El resultado es compatible con la hipótesis, pero falta compararlo directamente con sparse, la iteración 2 usó solo 2 semillas y 100 000 pasos, por lo que no es el control emparejado de esta confirmación.
+
+**Decisión.** `distance` mantiene alrededor de 9,5 manzanas en cinco semillas, pero el cuerpo sigue siendo la causa dominante de finalización.
 
 ---
