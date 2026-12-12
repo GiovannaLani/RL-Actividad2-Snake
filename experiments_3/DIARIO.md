@@ -422,3 +422,32 @@ La tabla usa la media de las últimas 3 evaluaciones de cada semilla. El promedi
 **Decisión.** `distance` mantiene alrededor de 9,5 manzanas en cinco semillas, pero el cuerpo sigue siendo la causa dominante de finalización.
 
 ---
+
+## Iteración 17 · `it17_sparse_control`
+
+**Hipótesis.** La iteración 16 mostró que la recompensa `distance` mantiene unas 9,5 manzanas con 5 semillas y 200 000 pasos, pero no tenemos un control `sparse` en las mismas condiciones: la iteración 2 usó solo 2 semillas y 100 000 pasos. Sin ese control no podemos saber si `distance` aporta algo de verdad.
+
+**Cambio.** Solo la recompensa respecto a la iteración 16: `distance` → `sparse`. Mismas semillas (2–6), mismos pasos (200 000), misma observación custom de 10 dimensiones y REINFORCE sin baseline.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 2-6 --steps 200000 --tag it17_sparse_control
+```
+
+**Predicción.** Algo menos de manzanas que la iteración 16 (entre 8 y 9,5) y más partidas acabadas por hambre, porque sin `distance` no hay ninguna señal que empuje hacia la manzana.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it17_sparse_control | REINFORCE | custom | sparse | 5 | 200.249 | 9,65 | [5,46, 12,58] | 11,07 | 3 % | 43 % | 54 % | recompensa |
+
+Comparación con la iteración 16 (usan las mismas semillas y pasos, solo cambia la recompensa):
+
+| Recompensa | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|
+| distance (it16) | 9,55 | [8,38, 10,74] | 9,57 | 0 % | 74 % | 26 % |
+| sparse (it17) | 9,65 | [5,46, 12,58] | 11,07 | 3 % | 43 % | 54 % |
+
+La media es prácticamente igual (9,65 frente a 9,55) y los intervalos se solapan casi por completo, así que no hay diferencia clara en manzanas. La predicción de manzanas no se cumple (esperábamos algo menos de 9,5), pero sí la de las causas de fin de partida: con `sparse`, los finales por hambre suben del 26 % al 54 %. La diferencia importante está en la estabilidad, ya que el intervalo de `sparse` es casi el triple de ancho y su IQM (11,07) queda por encima de la media, lo que indica que algunas semillas aprenden muy bien y otras se quedan atascadas. Al ver jugar al agente (semilla 2) observamos que se mantiene cerca de la manzana dando vueltas pero finalmente muere de hambre ya que no alcanza la manzana, solo se acerca.
+
+**Decisión.** `distance` no mejora las manzanas medias respecto a `sparse`, pero consigue el mismo rendimiento de forma mucho más estable entre semillas y reduce a la mitad las muertes por hambre, que era el problema que queríamos atacar. Nos quedamos con `distance` como recompensa final. Con `distance`, la causa principal de fin de partida pasa a ser el choque con el cuerpo (74 %). En la siguiente iteración añadimos el baseline para comprobar si reduce todavía más la varianza.
