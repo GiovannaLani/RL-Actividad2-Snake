@@ -27,3 +27,29 @@ Al observar las partidas vimos que el agente sigue recorridos repetitivos, subie
 **Decisión.** Descartamos esta configuración como solución final, pero la mantenemos como referencia. Los resultados muestran que el principal problema es que el agente no identifica los peligros inmediatos. Por ello, en la siguiente iteración añadimos información sobre el peligro en las cuatro direcciones, manteniendo la recompensa sparse.
 
 ---
+
+## Iteración 2 · `it02_peligro`
+
+**Hipótesis.** En la versión anterior, todas las partidas acababan chocando contra una pared. Para solucionarlo, añadimos información sobre los peligros en las cuatro direcciones, junto con la dirección actual y la distancia a la manzana. Así, el agente puede identificar mejor qué movimientos debe evitar.
+
+**Cambio.** Creamos una observación propia de 10 valores: dirección actual, distancia a la manzana y peligro en cada una de las cuatro direcciones.
+
+```
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 0,1 --steps 100000 --tag it02_peligro
+```
+
+**Predicción.** Esperamos que consiga comer entre 3 y 6 manzanas y que deje de chocar principalmente contra las paredes, aunque puedan aparecer muertes por el cuerpo o por hambre.
+
+**Resultado.**
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it02_peligro | REINFORCE | custom | sparse | 2 | 100.726 | 9,48 | [6,82, 12,13] | 9,48 | 1 % | 50 % | 49 % | obs |
+
+- seed 0: [4, 18, 31] y ['hambre', 'cuerpo', 'cuerpo']
+- seed 1: [24, 6, 32] y ['cuerpo', 'cuerpo', 'cuerpo']
+
+Al observar las partidas vimos que la serpiente consigue comer bastantes manzanas, pero no siempre va directamente hacia ellas y acaba dando vueltas o encerrándose con su propio cuerpo.
+
+**Decisión.** Mantenemos esta observación porque supone una mejora clara respecto a la original. El principal problema ahora es que el agente conoce los peligros inmediatos, pero no tiene información sobre el espacio disponible para seguir avanzando. En la siguiente iteración añadimos el número de casillas libres en cada dirección.
+
+---
