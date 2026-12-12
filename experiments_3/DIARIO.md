@@ -326,24 +326,51 @@ Frente a la iteración 2, con 64 neuronas y 9,48 manzanas por partida, la media 
 
 ---
 
-## Iteración 13 · `it13_gamma_095`
+## Iteración 13 · `it13_gamma_bajo`
 
 **Hipótesis.** Con recompensa sparse, el factor de descuento γ decide cuánto pesa la manzana lejana en el retorno de cada acción. Con γ = 0,99 el horizonte efectivo es de unos 100 pasos y con γ = 0,95 baja a unos 20. Un horizonte más corto puede reducir la varianza del retorno, aunque también hace que comer pese menos. Queremos comprobar si γ es una palanca relevante en este presupuesto.
 
 **Cambio.** Solo `--gamma 0.95` (antes 0,99). Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, sin baseline, 2 semillas y 100.000 pasos. La comparación principal es con `it02_peligro`.
 
 ```bash
-python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.95 --seeds 0,1 --steps 100000 --tag it13_gamma_095
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.95 --seeds 0,1 --steps 100000 --tag it13_gamma_bajo
 ```
 
-**Predicción.** 
+**Predicción.** Antes del lanzamiento, se esperaba obtener un resultado parecido al de la iteración 2, ya que con γ = 0,95 la manzana conserva un 36 % de su valor a 20 pasos.
 
 **Resultado.**
 
 | Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| it13_gamma_095 | REINFORCE | custom | sparse | 2 | 100.414 | 8,27 | [7,62, 8,93] | 8,27 | 2 % | 38 % | 60 % |
+| it13_gamma_bajo | REINFORCE | custom | sparse | 2 | 100.414 | 8,27 | [7,62, 8,93] | 8,27 | 2 % | 38 % | 60 % |
 
-Frente a la iteración 2 (9,48 manzanas; pared 1 %, cuerpo 50 %, hambre 49 %), el resultado es parecido: 8,27 manzanas y una composición de finales similar. Los intervalos de confianza se solapan.
+- Semilla 0: 0,20 manzanas a los 25.000 pasos, 5,55 a los 50.000, 12,10 a los 75.000 y 9,15 en la última evaluación.
+- Semilla 1: 1,95 manzanas a los 25.000 pasos, 4,45 a los 50.000, 4,50 a los 75.000 y 13,90 en la última evaluación.
 
-**Decisión.** No se aprecia una diferencia clara con 2 semillas, por lo que se mantiene γ = 0,99. La conclusión es provisional, porque solo se usaron dos semillas.
+Frente a la iteración 2 (9,48 manzanas; pared 1 %, cuerpo 50 %, hambre 49 %), el resultado es parecido: 8,27 manzanas y una composición de finales similar. Los intervalos de confianza se solapan ([7,62, 8,93] frente a [6,82, 12,13]). La semilla 0 despega entre los 25.000 y los 50.000 pasos, mientras que la semilla 1 se mantiene en torno a 4,5 manzanas entre los 50.000 y los 75.000 y solo sube a 13,90 en la última evaluación, así que las curvas siguen siendo irregulares.
+
+**Decisión.** No se aprecia una diferencia clara con 2 semillas, por lo que se mantiene γ = 0,99. Con recompensa sparse, γ = 0,95 no parece una palanca relevante en este presupuesto, el resultado queda dentro del rango de la iteración 2.
+
+---
+
+## Iteración 14 · `it114_gamma_0.995`
+ 
+**Hipótesis.** [RELLENAR] Borrador: complementa la it13; un γ más alto alarga el horizonte.
+ 
+**Cambio.** Solo `--gamma 0.995`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, sin baseline, 2 semillas y 100.000 pasos. La comparación principal es con `it02_peligro`.
+ 
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.995 --seeds 0,1 --steps 100000 --tag it114_gamma_0.995
+```
+ 
+**Predicción.** Antes del lanzamiento, se esperaba obtener un resultado parecido al de la iteración 2, aunque un horizonte mayor podría aumentar la variabilidad entre semillas.
+ 
+**Resultado.**
+ 
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it114_gamma_0.995 | REINFORCE | custom | sparse | 2 | 100.033 | 6,67 | [4,88, 8,45] | 6,67 | 1 % | 28 % | 71 % |
+
+**Decisión.** No se observa una mejora respecto a la iteración 2. Aunque se ha aumentado γ hasta 0,995, el resultado no indica que alargar el horizonte aporte ventajas claras con recompensa sparse. Con solo 2 semillas no se pueden extraer conclusiones definitivas, por lo que se mantiene γ = 0,99.
+ 
+---
