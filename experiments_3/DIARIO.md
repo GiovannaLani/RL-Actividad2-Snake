@@ -105,3 +105,33 @@ Al observar las partidas vimos que el agente tiene resultados muy irregulares: e
 **Decisión.** Descartamos este cambio porque no conseguimos mejorar los resultados ni reducir las muertes por hambre. La penalización por paso parece no ser suficiente para evitar que el agente repita recorridos. Además, los resultados varían bastante entre semillas.
 
 ---
+
+## Iteración 5 · `it05_baseline`
+
+**Hipótesis.** En las iteraciones anteriores hemos observado que los resultados varían bastante entre semillas y que al agente le cuesta mantener el aprendizaje. Creemos que añadir un baseline puede ayudar a mejorar la estabilidad, ya que permite comparar las recompensas obtenidas con un valor esperado. De esta forma, esperamos que el agente aprenda de manera más estable y consiga mejores resultados.
+
+**Cambio.** Añadimos un baseline mediante `--baseline`, incorporando una red de valor que ayuda a calcular la ventaja de cada acción. Volvemos a utilizar la observación de 10 dimensiones de la iteración 2 y mantenemos la recompensa sparse y el resto de parámetros.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --baseline --seeds 0,1 --steps 100000 --tag it05_baseline
+```
+
+**Predicción.** Esperamos conseguir entre 10 y 18 manzanas por partida, mejorando los resultados de la iteración 2. También esperamos que haya menos diferencias entre semillas y que las curvas de aprendizaje sean más estables, aunque puedan seguir apareciendo muertes por hambre.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it05_baseline | REINFORCE + baseline | custom | sparse | 2 | 100.156 | 3,69 | [0,98, 6,40] | 3,69 | 2 % | 13 % | 84 % | baseline, recompensa |
+
+- seed 0: alcanza 12,30 manzanas a los 75.000 pasos, pero baja a 6,35 en la última evaluación.
+- seed 1: apenas aprende, manteniéndose entre 0,25 y 0,45 manzanas hasta los 75.000 pasos y llegando a 2,25 al final.
+- Con `--watch`: seed 0 [4, 7, 11] y ['cuerpo', 'hambre', 'hambre']; seed 1 [5, 11, 4] y ['hambre', 'hambre', 'hambre'].
+
+La comparación correcta es con la iteración 2, ya que ambas utilizan la misma observación y recompensa. Aunque `diario.py` indica también un cambio en la recompensa, esto se debe a que compara automáticamente con la iteración 4. En realidad, el único cambio respecto a la iteración 2 es la incorporación del baseline.
+
+Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 3,69 manzanas por partida. Además, las dos semillas presentan resultados muy diferentes y el hambre sigue siendo la principal causa de finalización, con un 84 % de las partidas.
+
+**Decisión.** Descartamos esta configuración por el momento, ya que no conseguimos mejorar los resultados ni reducir las diferencias entre semillas. Sin embargo, no descartamos definitivamente el uso del baseline, porque solo hemos probado dos semillas. Más adelante realizaremos una comparación con cinco semillas y 200.000 pasos para comprobar si realmente aporta alguna mejora. Mientras tanto, mantenemos la observación de 10 dimensiones de la iteración 2 como referencia y continuamos con las siguientes pruebas.
+
+---
