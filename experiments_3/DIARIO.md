@@ -451,3 +451,27 @@ Comparación con la iteración 16 (usan las mismas semillas y pasos, solo cambia
 La media es prácticamente igual (9,65 frente a 9,55) y los intervalos se solapan casi por completo, así que no hay diferencia clara en manzanas. La predicción de manzanas no se cumple (esperábamos algo menos de 9,5), pero sí la de las causas de fin de partida: con `sparse`, los finales por hambre suben del 26 % al 54 %. La diferencia importante está en la estabilidad, ya que el intervalo de `sparse` es casi el triple de ancho y su IQM (11,07) queda por encima de la media, lo que indica que algunas semillas aprenden muy bien y otras se quedan atascadas. Al ver jugar al agente (semilla 2) observamos que se mantiene cerca de la manzana dando vueltas pero finalmente muere de hambre ya que no alcanza la manzana, solo se acerca.
 
 **Decisión.** `distance` no mejora las manzanas medias respecto a `sparse`, pero consigue el mismo rendimiento de forma mucho más estable entre semillas y reduce a la mitad las muertes por hambre, que era el problema que queríamos atacar. Nos quedamos con `distance` como recompensa final. Con `distance`, la causa principal de fin de partida pasa a ser el choque con el cuerpo (74 %). En la siguiente iteración añadimos el baseline para comprobar si reduce todavía más la varianza.
+
+---
+
+## Iteración 18 · `it18_baseline`
+
+**Hipótesis.** REINFORCE actualiza la política con el retorno completo de cada partida, que cambia mucho de una partida a otra, y eso hace que el aprendizaje sea ruidoso. Un baseline (una red de valor que estima el retorno esperado en cada estado) resta esa estimación al retorno, de modo que la política solo aprende de lo que salió mejor o peor de lo esperado. Esto debería reducir la varianza y hacer el aprendizaje más estable entre semillas. La it05 lo probó con solo 2 semillas y quedó pendiente confirmarlo con 5.
+
+**Cambio.** Solo añadir el baseline (`--baseline`) a la configuración elegida en la iteración 17. Observación custom de 10 dimensiones y recompensa `distance`. La base de comparación es la iteración 16 (misma configuración sin baseline, mismas semillas 2–6 y 200 000 pasos).
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward disctance --baseline --seeds 2-6 --steps 200000 --tag it18_baseline
+```
+
+**Predicción.** Un intervalo de confianza más estrecho que el de la iteración 16 ([8,38, 10,74]) y una mejora pequeña en manzanas (entre 9,5 y 11). Las causas de fin de partida deberían ser parecidas a las de la iteración 16, con el cuerpo como causa principal, porque el baseline no le da al agente información nueva sobre su cuerpo.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it18_baseline | REINFORCE + baseline | custom | distance | 5 | 200.290 | 9,96 | [7,99, 12,12] | 9,76 | 0 % | 78 % | 22 % | baseline, recompensa |
+
+`diario.py` compara con la iteración 17. La referencia real es la iteración 16 (9,55 manzanas, IC [8,38, 10,74]), de la que solo cambia el baseline. Las manzanas suben un poco, pero los intervalos se solapan. La predicción no se cumple: el intervalo es casi el doble de ancho, así que hay más variabilidad entre semillas, no menos. Al ver jugar al agente (semilla 2) observamos que la causa de muerte es el cuerpo. En este caso no se queda dando vueltas cerca de las manzanas, sino que las come y luego se choca con su propio cuerpo.
+
+**Decisión.** El baseline no mejora claramente ni reduce la variabilidad. Con el mismo criterio que en la iteración 17, nos quedamos con la iteración 16 (`distance` sin baseline) como configuración final.
