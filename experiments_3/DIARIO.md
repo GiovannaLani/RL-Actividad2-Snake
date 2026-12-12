@@ -353,14 +353,14 @@ Frente a la iteración 2 (9,48 manzanas; pared 1 %, cuerpo 50 %, hambre 49 %), e
 
 ---
 
-## Iteración 14 · `it114_gamma_0.995`
+## Iteración 14 · `it14_gamma_alto`
  
-**Hipótesis.** [RELLENAR] Borrador: complementa la it13; un γ más alto alarga el horizonte.
+**Hipótesis.** Complementa la iteración 13, en la que se probó 0,95. En este caso, se aumenta γ para dar más peso a las recompensas futuras y alargar el horizonte temporal, de modo que el agente pueda tener más en cuenta las consecuencias a largo plazo de sus acciones.
  
 **Cambio.** Solo `--gamma 0.995`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, sin baseline, 2 semillas y 100.000 pasos. La comparación principal es con `it02_peligro`.
  
 ```bash
-python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.995 --seeds 0,1 --steps 100000 --tag it114_gamma_0.995
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.995 --seeds 0,1 --steps 100000 --tag it14_gamma_alto
 ```
  
 **Predicción.** Antes del lanzamiento, se esperaba obtener un resultado parecido al de la iteración 2, aunque un horizonte mayor podría aumentar la variabilidad entre semillas.
@@ -373,4 +373,28 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0
 
 **Decisión.** No se observa una mejora respecto a la iteración 2. Aunque se ha aumentado γ hasta 0,995, el resultado no indica que alargar el horizonte aporte ventajas claras con recompensa sparse. Con solo 2 semillas no se pueden extraer conclusiones definitivas, por lo que se mantiene γ = 0,99.
  
+---
+
+## Iteración 15 · `it15_recompensa_distancia`
+
+**Hipótesis.** En la iteración 2, con observación custom y recompensa sparse, el 49 % de las partidas acabó por hambre, evitar morir no bastaba para que la política fuera hacia la manzana. La recompensa `distance` añade una señal positiva al acercarse y negativa al alejarse. Manteniendo la observación custom de 10 dimensiones, debería reducir los finales por hambre y conservar o superar las 9,5 manzanas de la iteración 2.
+
+**Cambio.** Solo la recompensa respecto a la iteración 2: `sparse` → `distance`. Se mantienen la observación custom de 10 dimensiones, REINFORCE sin baseline y los demás parámetros por defecto. La base de comparación es la iteración 2.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --seeds 0,1 --steps 100000 --tag it15_recompensa_distancia
+```
+
+**Predicción.** Escrita antes de lanzar. Esperaba mantener o superar 9,5 manzanas y reducir los finales por hambre frente al 52 % de la confirmación final.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it15_recompensa_distance | REINFORCE | custom | distance | 2 | 100.001 | 9,25 | [8,33, 10,17] | 9,25 | 1 % | 86 % | 13 % |
+
+La tabla usa la media de las últimas 3 evaluaciones por semilla. Las evaluaciones impresas al último checkpoint dieron 13,85 manzanas para la semilla 0 y 10,05 para la semilla 1. Frente a la iteración 2 (9,48 manzanas, 49 % hambre y 50 % cuerpo), la iteración 15 mantiene prácticamente las mismas manzanas (9,25), baja el hambre al 13 %, pero los finales por cuerpo suben al 86 %. La predicción se cumple parcialmente, reduce el hambre, pero no supera las manzanas de la referencia. Solo hay 2 semillas; no se compara el retorno porque la recompensa es distinta.
+
+**Decisión.** Resultado prometedor frente a sparse para reducir el hambre, pero no es una mejora global demostrada, los finales se desplazan principalmente a choques con el cuerpo. Confirmar con más semillas y un control sparse emparejado antes de decidir.
+
 ---
