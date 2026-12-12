@@ -79,3 +79,29 @@ Al observar las partidas vimos que la serpiente repite continuamente el mismo re
 **Decisión.** Descartamos esta observación, ya que el agente no consigue encontrar manzanas y su rendimiento empeora mucho. Volveremos a la observación de 10 dimensiones de la iteración 2.
 
 ---
+
+## Iteración 4 · `it04_penalizacion`
+
+**Hipótesis.** Con la recompensa actual, dar vueltas sin comer no tiene ninguna penalización. Por eso, añadimos una pequeña penalización por cada paso para evitar que el agente dé vueltas sin avanzar y reducir las muertes por hambre.
+
+**Cambio.** Modificamos únicamente la recompensa, añadiendo una penalización de -0,001 por cada paso. Utilizamos de nuevo la observación de 10 dimensiones de la iteración 2 y mantenemos el resto de parámetros.
+
+```
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward custom --seeds 0,1 --steps 100000 --tag it04_penalizacion
+```
+
+**Predicción.** Esperamos reducir las muertes por hambre y aumentar el rendimiento de manzanas por partida.
+
+**Resultado.**
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it04_penalizacion | REINFORCE | custom | custom | 2 | 100.123 | 4,90 | [4,62, 5,18] | 4,90 | 1 % | 13 % | 86 % | recompensa, código de la observación |
+
+- seed 0: [3, 13, 18] y ['hambre', 'pared', 'cuerpo']
+- seed 1: [9, 1, 1] y ['hambre', 'hambre', 'hambre']
+
+Al observar las partidas vimos que el agente tiene resultados muy irregulares: en algunas consigue comer varias manzanas, pero en otras apenas come ninguna y termina por hambre. También sigue chocando contra la pared o encerrándose con su cuerpo. El rendimiento baja de 9,48 a 4,90 manzanas respecto a la iteración anterior.
+
+**Decisión.** Descartamos este cambio porque no conseguimos mejorar los resultados ni reducir las muertes por hambre. La penalización por paso parece no ser suficiente para evitar que el agente repita recorridos. Además, los resultados varían bastante entre semillas.
+
+---
