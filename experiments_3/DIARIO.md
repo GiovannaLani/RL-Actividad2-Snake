@@ -323,3 +323,27 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-e
 Frente a la iteración 2, con 64 neuronas y 9,48 manzanas por partida, la media de esta iteración es 7,52. Los intervalos de confianza se solapan y las causas de finalización tienen una composición parecida. Con dos semillas no hay evidencia suficiente de que 128 neuronas mejore el resultado ni de que el tamaño de la red no importe en general.
 
 **Decisión.** Se descarta el aumento a 128 neuronas para esta configuración y se mantiene el tamaño de 64. No se observa una mejora frente a la referencia y la semilla 1 termina con un resultado bajo. La conclusión es provisional, dado que solo se probaron dos semillas.
+
+---
+
+## Iteración 13 · `it13_gamma_095`
+
+**Hipótesis.** Con recompensa sparse, el factor de descuento γ decide cuánto pesa la manzana lejana en el retorno de cada acción. Con γ = 0,99 el horizonte efectivo es de unos 100 pasos y con γ = 0,95 baja a unos 20. Un horizonte más corto puede reducir la varianza del retorno, aunque también hace que comer pese menos. Queremos comprobar si γ es una palanca relevante en este presupuesto.
+
+**Cambio.** Solo `--gamma 0.95` (antes 0,99). Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, sin baseline, 2 semillas y 100.000 pasos. La comparación principal es con `it02_peligro`.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --gamma 0.95 --seeds 0,1 --steps 100000 --tag it13_gamma_095
+```
+
+**Predicción.** 
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it13_gamma_095 | REINFORCE | custom | sparse | 2 | 100.414 | 8,27 | [7,62, 8,93] | 8,27 | 2 % | 38 % | 60 % |
+
+Frente a la iteración 2 (9,48 manzanas; pared 1 %, cuerpo 50 %, hambre 49 %), el resultado es parecido: 8,27 manzanas y una composición de finales similar. Los intervalos de confianza se solapan.
+
+**Decisión.** No se aprecia una diferencia clara con 2 semillas, por lo que se mantiene γ = 0,99. La conclusión es provisional, porque solo se usaron dos semillas.
