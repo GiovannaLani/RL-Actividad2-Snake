@@ -58,13 +58,13 @@ Al observar las partidas vimos que la serpiente consigue comer bastantes manzana
 
 **Hipótesis.** Si la observación incluye cuántas casillas libres hay en línea recta en cada dirección, la serpiente evitará callejones sin salida y bajarán los finales por cuerpo.
 
-**Cambio.** Ampliamos la observación de 10 a 14 dimensiones. Mantenemos los 10 valores anteriores y añadimos 4 valores que indican el número de casillas libres en línea recta en cada dirección
+**Cambio.** Ampliamos la observación de 10 a 14 dimensiones. Mantenemos los 10 valores anteriores y añadimos 4 valores que indican el número de casillas libres en línea recta en cada dirección.
 
 ```
 python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 0,1 --steps 100000 --tag it03_libres
 ```
 
-**Predicción.** Esperamos aumentar el número manzanas por partida y reducir las muertes por colisión con el cuerpo.
+**Predicción.** Esperamos aumentar el número de manzanas por partida y reducir las muertes por colisión con el cuerpo.
 
 **Resultado.**
 | Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
@@ -133,5 +133,31 @@ La comparación correcta es con la iteración 2, ya que ambas utilizan la misma 
 Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 3,69 manzanas por partida. Además, las dos semillas presentan resultados muy diferentes y el hambre sigue siendo la principal causa de finalización, con un 84 % de las partidas.
 
 **Decisión.** Descartamos esta configuración por el momento, ya que no conseguimos mejorar los resultados ni reducir las diferencias entre semillas. Sin embargo, no descartamos definitivamente el uso del baseline, porque solo hemos probado dos semillas. Más adelante realizaremos una comparación con cinco semillas y 200.000 pasos para comprobar si realmente aporta alguna mejora. Mientras tanto, mantenemos la observación de 10 dimensiones de la iteración 2 como referencia y continuamos con las siguientes pruebas.
+
+---
+
+## Iteración 6 · `it06_sin_direccion`
+
+**Hipótesis.** En la iteración 2 añadimos información sobre la dirección actual de la serpiente y los peligros en las cuatro direcciones. Creemos que la dirección podría ser redundante, ya que el agente puede deducir hacia dónde se mueve observando los peligros. Por ello, queremos comprobar si podemos eliminar esta información sin empeorar los resultados y reducir así el tamaño de la observación.
+
+**Cambio.** Eliminamos únicamente la información de la dirección actual (one-hot), reduciendo la observación de 10 a 6 dimensiones. Mantenemos la distancia a la manzana, los cuatro indicadores de peligro, la recompensa sparse y el resto de parámetros de la iteración 2.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 0,1 --steps 100000 --tag it06_sin_direccion
+```
+
+**Predicción.** Esperamos conseguir entre 7 y 12 manzanas por partida, manteniendo unos resultados similares a los de la iteración 2. También esperamos que las causas de finalización sean parecidas, con muertes tanto por colisión con el cuerpo como por hambre. Si la dirección aporta información importante, esperamos que aumenten las dificultades para evitar el propio cuerpo.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it06_sin_direccion | REINFORCE | custom | sparse | 2 | 100.259 | 1,75 | [1,17, 2,33] | 1,75 | 1 % | 4 % | 95 % | código de la observación |
+
+La comparación correcta es con la iteración 2, ya que ambas utilizan la recompensa sparse y no incorporan baseline. Aunque `diario.py` indica también un cambio en el baseline, esto se debe a que compara automáticamente con la iteración 5. En realidad, el único cambio respecto a la iteración 2 es la eliminación de la dirección one-hot, pasando de 10 a 6 dimensiones.
+
+Los resultados empeoran considerablemente respecto a la iteración 2, pasando de 9,48 a 1,75 manzanas por partida. Además, las muertes por hambre aumentan del 49 % al 95 %, mientras que las muertes por colisión con el cuerpo bajan del 50 % al 4 %. Con `--watch`, las seis partidas terminan por hambre: seed 0 [1, 4, 0] y seed 1 [1, 3, 1]. En ambas semillas se observa un comportamiento parecido, con dificultades para conseguir manzanas.
+
+**Decisión.** Descartamos esta modificación, ya que los resultados muestran que eliminar la dirección actual empeora considerablemente el aprendizaje. Por tanto, mantenemos la observación de 10 dimensiones de la iteración 2. Una posible explicación es que los indicadores de peligro no permiten distinguir qué dirección corresponde al cuello de la serpiente cuando también hay una pared o parte del cuerpo cerca. Sin esa información, al agente le puede resultar más difícil mantener una trayectoria adecuada hacia la manzana. No obstante, esta explicación todavía no está comprobada. También debemos tener en cuenta que solo hemos utilizado dos semillas y que la iteración 2 pudo obtener resultados especialmente favorables. Por ello, sería necesario confirmar la diferencia con más ejecuciones. En las siguientes iteraciones volveremos a utilizar la observación de la iteración 2 y probaremos cambios en los hiperparámetros para intentar mejorar la estabilidad del aprendizaje.
 
 ---
