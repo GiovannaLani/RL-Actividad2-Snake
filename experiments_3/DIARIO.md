@@ -53,3 +53,29 @@ Al observar las partidas vimos que la serpiente consigue comer bastantes manzana
 **Decisión.** Mantenemos esta observación porque supone una mejora clara respecto a la original. El principal problema ahora es que el agente conoce los peligros inmediatos, pero no tiene información sobre el espacio disponible para seguir avanzando. En la siguiente iteración añadimos el número de casillas libres en cada dirección.
 
 ---
+
+## Iteración 3 · `it03_libres`
+
+**Hipótesis.** Si la observación incluye cuántas casillas libres hay en línea recta en cada dirección, la serpiente evitará callejones sin salida y bajarán los finales por cuerpo.
+
+**Cambio.** Ampliamos la observación de 10 a 14 dimensiones. Mantenemos los 10 valores anteriores y añadimos 4 valores que indican el número de casillas libres en línea recta en cada dirección
+
+```
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 0,1 --steps 100000 --tag it03_libres
+```
+
+**Predicción.** Esperamos aumentar el número manzanas por partida y reducir las muertes por colisión con el cuerpo.
+
+**Resultado.**
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it03_libres | REINFORCE | custom | sparse | 2 | 100.053 | 0,54 | [0,37, 0,72] | 0,54 | 0 % | 0 % | 100 % | código de la observación |
+
+- seed 0: [0, 0, 1] y ['hambre', 'hambre', 'hambre']
+- seed 1: [0, 0, 1] y ['hambre', 'hambre', 'hambre']
+
+Al observar las partidas vimos que la serpiente repite continuamente el mismo recorrido en diagonal y apenas consigue comer manzanas. Las seis partidas terminan por hambre, por lo que el rendimiento empeora mucho respecto a la iteración anterior.
+
+**Decisión.** Descartamos esta observación, ya que el agente no consigue encontrar manzanas y su rendimiento empeora mucho. Volveremos a la observación de 10 dimensiones de la iteración 2.
+
+---
