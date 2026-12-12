@@ -242,3 +242,32 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-e
 Frente a la iteración 2, que obtuvo 9,48 manzanas por partida con `lr 0.001`, esta configuración obtuvo 0,72. Las evaluaciones terminaron principalmente por hambre. Aunque el resultado es claramente inferior en estas dos semillas, la muestra pequeña no permite generalizar con seguridad. Tampoco se ha probado si un entrenamiento de 200.000 pasos permitiría recuperar terreno.
 
 **Decisión.** Se descarta `lr 0.0003` para el presupuesto de 100.000 pasos: con esta configuración el agente no aprendió a llegar a la manzana de forma consistente. La iteración 7 también obtuvo un rendimiento bajo, pero allí se cambió el tamaño del lote; por tanto, no podemos atribuir ambos resultados a una misma causa ni concluir que el límite sea únicamente la velocidad de aprendizaje.
+
+---
+
+## Iteración 10 · `it10_lr_alto`
+
+**Hipótesis.** En la iteración 9, reducir el learning rate a `0.0003` dio un rendimiento bajo dentro del presupuesto de 100.000 pasos. Queremos comprobar si aumentarlo a `0.003` permite aprender antes, aunque las actualizaciones más grandes puedan hacer la política menos estable. La comparación principal será con la iteración 2, que usa `lr 0.001`.
+
+**Cambio.** Aumentamos el learning rate de `0.001` a `0.003` con `--lr 0.003`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, 8 partidas por lote y sin baseline.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 8 --lr 0.003 --seeds 0,1 --steps 100000 --tag it10_lr_alto
+```
+
+**Predicción.** No consta si se registró por escrito antes del lanzamiento. La expectativa planteada es que el learning rate más alto permita aprender antes, pero aumente la inestabilidad.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it10_lr_alto | REINFORCE | custom | sparse | 2 | 100.651 | 6,55 | [6,47, 6,63] | 6,55 | 8 % | 28 % | 64 % |
+
+- La semilla 0 alcanza 6,10 manzanas a los 50.000 pasos y 7,90 a los 75.000; termina con 5,40.
+- La semilla 1 está en 1,30 manzanas a los 75.000 pasos y sube a 16,40 en la última evaluación.
+- El IC es estrecho porque las medias finales de las dos semillas son parecidas (6,47 y 6,63), aunque sus trayectorias difieren mucho. Con solo dos semillas, no permite concluir que el resultado sea estable.
+- Con `--watch`, la semilla 0 obtiene [12, 1, 1] manzanas y termina por ['cuerpo', 'hambre', 'hambre']; la semilla 1 obtiene [20, 23, 20] y termina por ['pared', 'cuerpo', 'cuerpo'].
+
+Frente a la iteración 2, el resultado baja de 9,48 a 6,55 manzanas por partida y aumenta el porcentaje de finales por pared del 1 % al 8 %. La subida tardía de la semilla 1 contrasta con la trayectoria de la semilla 0. Las partidas de `--watch` también difieren mucho entre semillas: la política de la semilla 0 falla por hambre en dos de tres partidas, mientras que la semilla 1 come entre 20 y 23 manzanas en las tres. Son muestras pequeñas, pero ilustran que una media final similar no implica un comportamiento uniforme.
+
+**Decisión.** No se adopta `lr 0.003`: no mejora el resultado de referencia con `lr 0.001` y muestra trayectorias muy distintas entre semillas. En estas exploraciones, `lr 0.0003` obtuvo 0,72 manzanas, `lr 0.001` obtuvo 9,48 y `lr 0.003` obtuvo 6,55. Estos datos sugieren que el valor por defecto funciona mejor en este presupuesto, pero con dos semillas por configuración la comparación no es concluyente.
