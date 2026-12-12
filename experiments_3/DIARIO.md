@@ -271,3 +271,29 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-e
 Frente a la iteración 2, el resultado baja de 9,48 a 6,55 manzanas por partida y aumenta el porcentaje de finales por pared del 1 % al 8 %. La subida tardía de la semilla 1 contrasta con la trayectoria de la semilla 0. Las partidas de `--watch` también difieren mucho entre semillas: la política de la semilla 0 falla por hambre en dos de tres partidas, mientras que la semilla 1 come entre 20 y 23 manzanas en las tres. Son muestras pequeñas, pero ilustran que una media final similar no implica un comportamiento uniforme.
 
 **Decisión.** No se adopta `lr 0.003`: no mejora el resultado de referencia con `lr 0.001` y muestra trayectorias muy distintas entre semillas. En estas exploraciones, `lr 0.0003` obtuvo 0,72 manzanas, `lr 0.001` obtuvo 9,48 y `lr 0.003` obtuvo 6,55. Estos datos sugieren que el valor por defecto funciona mejor en este presupuesto, pero con dos semillas por configuración la comparación no es concluyente.
+
+---
+
+## Iteración 11 · `it11_sin_normalizar`
+
+**Hipótesis.** La implementación normaliza los retornos del lote restando su media y dividiéndolos por su desviación estándar. Esta transformación puede hacer más comparables las señales de actualización entre lotes. Queremos comprobar si quitarla empeora el aprendizaje y mantenerla como decisión de implementación si el rendimiento cae.
+
+**Cambio.** Desactivamos la normalización con `--no-normalize`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, `lr 0.001`, sin baseline y el resto de parámetros de la iteración 2. La comparación principal es con `it02_peligro`.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 8 --lr 0.001 --no-normalize --seeds 0,1 --steps 100000 --tag it11_sin_normalizar
+```
+
+**Predicción.** Antes del lanzamiento se planteó que quitar la normalización empeoraría el aprendizaje.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it11_sin_normalizar | REINFORCE | custom | sparse | 2 | 100.141 | 0,21 | [0,08, 0,33] | 0,21 | 54 % | 1 % | 45 % |
+
+- En la última evaluación, la semilla 0 obtuvo 0,15 manzanas y la semilla 1 obtuvo 0,20.
+
+Frente a la iteración 2, el promedio de las últimas evaluaciones baja de 9,48 a 0,21 manzanas por partida. Los finales por pared aumentan del 1 % al 54 %. Con solo dos semillas, la estimación es exploratoria. El resultado muestra que la configuración sin normalización rindió peor en esta prueba, pero no mide directamente la magnitud ni la variabilidad de los gradientes.
+
+**Decisión.** Se mantiene la normalización para REINFORCE en esta configuración, ya que al desactivarla el rendimiento observado cayó considerablemente. Una posible explicación es que, con recompensas sparse y retornos mayoritariamente negativos, centrar y escalar los retornos ayuda a conservar una señal de actualización más comparable entre lotes. Sin embargo, este mecanismo no se comprobó directamente; el experimento solo compara el rendimiento final. La conclusión debe considerarse provisional porque se utilizaron dos semillas.
