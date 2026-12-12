@@ -297,3 +297,29 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-e
 Frente a la iteración 2, el promedio de las últimas evaluaciones baja de 9,48 a 0,21 manzanas por partida. Los finales por pared aumentan del 1 % al 54 %. Con solo dos semillas, la estimación es exploratoria. El resultado muestra que la configuración sin normalización rindió peor en esta prueba, pero no mide directamente la magnitud ni la variabilidad de los gradientes.
 
 **Decisión.** Se mantiene la normalización para REINFORCE en esta configuración, ya que al desactivarla el rendimiento observado cayó considerablemente. Una posible explicación es que, con recompensas sparse y retornos mayoritariamente negativos, centrar y escalar los retornos ayuda a conservar una señal de actualización más comparable entre lotes. Sin embargo, este mecanismo no se comprobó directamente; el experimento solo compara el rendimiento final. La conclusión debe considerarse provisional porque se utilizaron dos semillas.
+
+---
+
+## Iteración 12 · `it12_mas_neuronas`
+
+**Hipótesis.** La observación propia tiene 10 valores y la red de 64 neuronas podría ser suficiente para procesarla. Aumentamos el tamaño a 128 para comprobar si la capacidad de la red limita el aprendizaje; si no es el caso, no esperamos una mejora clara.
+
+**Cambio.** Aumentamos únicamente el tamaño de la capa oculta de 64 a 128 neuronas con `--hidden 128`. Mantenemos la observación propia de 10 dimensiones, la recompensa sparse, lote de 8 partidas, `lr 0.001`, normalización y sin baseline. La comparación principal es con `it02_peligro`.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 8 --lr 0.001 --hidden 128 --seeds 0,1 --steps 100000 --tag it12_mas_neuronas
+```
+
+**Predicción.** La expectativa era que 128 neuronas mejoraran el resultado si la capacidad de la red era el límite. No consta si esta predicción se anotó en `DIARIO.md` antes del lanzamiento.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| it12_mas_neuronas | REINFORCE | custom | sparse | 2 | 100.470 | 7,52 | [7,17, 7,87] | 7,52 | 2 % | 37 % | 62 % |
+
+- En la última evaluación, la semilla 0 obtuvo 18,90 manzanas y la semilla 1 obtuvo 2,35.
+
+Frente a la iteración 2, con 64 neuronas y 9,48 manzanas por partida, la media de esta iteración es 7,52. Los intervalos de confianza se solapan y las causas de finalización tienen una composición parecida. Con dos semillas no hay evidencia suficiente de que 128 neuronas mejore el resultado ni de que el tamaño de la red no importe en general.
+
+**Decisión.** Se descarta el aumento a 128 neuronas para esta configuración y se mantiene el tamaño de 64. No se observa una mejora frente a la referencia y la semilla 1 termina con un resultado bajo. La conclusión es provisional, dado que solo se probaron dos semillas.
