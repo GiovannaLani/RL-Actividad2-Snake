@@ -128,7 +128,7 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --baselin
 - seed 1: apenas aprende, manteniéndose entre 0,25 y 0,45 manzanas hasta los 75.000 pasos y llegando a 2,25 al final.
 - Con `--watch`: seed 0 [4, 7, 11] y ['cuerpo', 'hambre', 'hambre']; seed 1 [5, 11, 4] y ['hambre', 'hambre', 'hambre'].
 
-La comparación correcta es con la iteración 2, ya que ambas utilizan la misma observación y recompensa. Aunque `diario.py` indica también un cambio en la recompensa, esto se debe a que compara automáticamente con la iteración 4. En realidad, el único cambio respecto a la iteración 2 es la incorporación del baseline.
+Para valorar el efecto del baseline, comparamos los resultados con los de la iteración 2, que utiliza la misma observación de 10 dimensiones y la recompensa sparse, pero sin baseline. De esta forma, podemos comprobar si incorporar la red de valor ayuda a mejorar el aprendizaje.
 
 Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 3,69 manzanas por partida. Además, las dos semillas presentan resultados muy diferentes y el hambre sigue siendo la principal causa de finalización, con un 84 % de las partidas.
 
@@ -154,10 +154,38 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --seeds 0
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | it06_sin_direccion | REINFORCE | custom | sparse | 2 | 100.259 | 1,75 | [1,17, 2,33] | 1,75 | 1 % | 4 % | 95 % | código de la observación |
 
-La comparación correcta es con la iteración 2, ya que ambas utilizan la recompensa sparse y no incorporan baseline. Aunque `diario.py` indica también un cambio en el baseline, esto se debe a que compara automáticamente con la iteración 5. En realidad, el único cambio respecto a la iteración 2 es la eliminación de la dirección one-hot, pasando de 10 a 6 dimensiones.
+Para valorar esta modificación, comparamos los resultados con los de la iteración 2, que utiliza la misma recompensa sparse y tampoco incorpora baseline. De esta forma, podemos comprobar el efecto de eliminar la dirección actual de la observación, reduciendo sus dimensiones de 10 a 6.
 
 Los resultados empeoran considerablemente respecto a la iteración 2, pasando de 9,48 a 1,75 manzanas por partida. Además, las muertes por hambre aumentan del 49 % al 95 %, mientras que las muertes por colisión con el cuerpo bajan del 50 % al 4 %. Con `--watch`, las seis partidas terminan por hambre: seed 0 [1, 4, 0] y seed 1 [1, 3, 1]. En ambas semillas se observa un comportamiento parecido, con dificultades para conseguir manzanas.
 
 **Decisión.** Descartamos esta modificación, ya que los resultados muestran que eliminar la dirección actual empeora considerablemente el aprendizaje. Por tanto, mantenemos la observación de 10 dimensiones de la iteración 2. Una posible explicación es que los indicadores de peligro no permiten distinguir qué dirección corresponde al cuello de la serpiente cuando también hay una pared o parte del cuerpo cerca. Sin esa información, al agente le puede resultar más difícil mantener una trayectoria adecuada hacia la manzana. No obstante, esta explicación todavía no está comprobada. También debemos tener en cuenta que solo hemos utilizado dos semillas y que la iteración 2 pudo obtener resultados especialmente favorables. Por ello, sería necesario confirmar la diferencia con más ejecuciones. En las siguientes iteraciones volveremos a utilizar la observación de la iteración 2 y probaremos cambios en los hiperparámetros para intentar mejorar la estabilidad del aprendizaje.
+
+---
+
+## Iteración 7 · `it07_lote32`
+
+**Hipótesis.** En las iteraciones anteriores hemos observado que los resultados pueden variar bastante entre semillas, incluso utilizando la misma configuración. En la iteración 2 conseguimos 9,48 manzanas por partida, mientras que en la iteración 5 obtuvimos 3,69. Creemos que utilizar únicamente 8 partidas por actualización puede hacer que el gradiente de REINFORCE sea demasiado variable. Por ello, queremos comprobar si aumentar el tamaño del lote a 32 partidas permite obtener un aprendizaje más estable.
+
+**Cambio.** Aumentamos el número de partidas por actualización de 8 a 32 mediante `--batch-episodes 32`. Mantenemos la observación de 10 dimensiones de la iteración 2, la recompensa sparse, no utilizamos baseline y conservamos el resto de parámetros. La comparación se realizará con la iteración 2. Hay que tener en cuenta que, con el mismo presupuesto de pasos, utilizar un lote de 32 partidas supone realizar aproximadamente cuatro veces menos actualizaciones.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward sparse --batch-episodes 32 --seeds 0,1 --steps 100000 --tag it07_lote32
+```
+
+**Predicción.** Esperamos conseguir curvas de aprendizaje más estables y resultados más parecidos entre semillas. Sin embargo, al realizar menos actualizaciones, el aprendizaje podría ser más lento. Por ello, esperamos conseguir entre 4 y 9 manzanas por partida, con resultados similares o algo inferiores a los de la iteración 2.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it07_lote32 | REINFORCE | custom | sparse | 2 | 100.588 | 1,84 | [0,37, 3,32] | 1,84 | 0 % | 4 % | 96 % | código de la observación, partidas por lote |
+
+Para valorar el efecto de aumentar el tamaño del lote, comparamos los resultados con los de la iteración 2, que utiliza la misma observación de 10 dimensiones y la recompensa sparse, pero con 8 partidas por actualización en lugar de 32. De esta forma, podemos comprobar si aumentar el número de partidas por lote mejora la estabilidad del aprendizaje.
+
+Los resultados empeoran respecto a la iteración 2, pasando de 9,48 a 1,84 manzanas por partida. Además, las muertes por hambre aumentan del 49 % al 96 %. Las dos semillas presentan comportamientos muy diferentes: la seed 0 apenas aprende, manteniéndose entre 0,35 y 0,65 manzanas durante todo el entrenamiento. Al observar las partidas con `--watch`, vemos que repite un recorrido sobre sí misma ([0, 0, 1], todas terminan por hambre). Por otro lado, la seed 1 empieza a mejorar a partir de los 50.000 pasos, alcanza 4,95 manzanas a los 75.000 pasos y termina con 4,35. En las partidas observadas obtiene [2, 6, 4]. Por tanto, no observamos una mejora clara en la estabilidad entre semillas y el intervalo de confianza sigue siendo amplio.
+
+**Decisión.** Descartamos el uso de lotes de 32 partidas con este presupuesto de entrenamiento, ya que no conseguimos mejorar los resultados ni reducir las diferencias entre semillas. Sin embargo, no podemos concluir que aumentar el tamaño del lote sea necesariamente perjudicial, porque este cambio también reduce aproximadamente cuatro veces el número de actualizaciones realizadas. Es posible que el principal problema sea que el aprendizaje avanza más lentamente, algo que podría explicar que la seed 1 empiece a mejorar bastante tarde. Por ello, en la siguiente iteración probaremos un lote más pequeño para comprobar si realizar más actualizaciones permite mejorar el aprendizaje.
+
+Además, en la seed 0 observamos que el agente repite continuamente un recorrido cerrado y termina por hambre. Una posible explicación es que la observación no incluye información sobre los pasos anteriores y que, durante la evaluación, se selecciona siempre la acción con mayor probabilidad mediante `argmax`. Esto puede favorecer que el agente repita el mismo recorrido. Es un comportamiento que hemos observado en varias iteraciones, donde el hambre sigue siendo una de las principales causas de finalización.
 
 ---
