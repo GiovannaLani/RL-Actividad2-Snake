@@ -461,7 +461,7 @@ La media es prácticamente igual (9,65 frente a 9,55) y los intervalos se solapa
 **Cambio.** Solo añadir el baseline (`--baseline`) a la configuración elegida en la iteración 17. Observación custom de 10 dimensiones y recompensa `distance`. La base de comparación es la iteración 16 (misma configuración sin baseline, mismas semillas 2–6 y 200 000 pasos).
 
 ```bash
-python experiments_3/lab_3_3_reinforce.py --obs custom --reward disctance --baseline --seeds 2-6 --steps 200000 --tag it18_baseline
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --baseline --seeds 2-6 --steps 200000 --tag it18_baseline
 ```
 
 **Predicción.** Un intervalo de confianza más estrecho que el de la iteración 16 ([8,38, 10,74]) y una mejora pequeña en manzanas (entre 9,5 y 11). Las causas de fin de partida deberían ser parecidas a las de la iteración 16, con el cuerpo como causa principal, porque el baseline no le da al agente información nueva sobre su cuerpo.
@@ -475,3 +475,28 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward disctance --base
 `diario.py` compara con la iteración 17. La referencia real es la iteración 16 (9,55 manzanas, IC [8,38, 10,74]), de la que solo cambia el baseline. Las manzanas suben un poco, pero los intervalos se solapan. La predicción no se cumple: el intervalo es casi el doble de ancho, así que hay más variabilidad entre semillas, no menos. Al ver jugar al agente (semilla 2) observamos que la causa de muerte es el cuerpo. En este caso no se queda dando vueltas cerca de las manzanas, sino que las come y luego se choca con su propio cuerpo.
 
 **Decisión.** El baseline no mejora claramente ni reduce la variabilidad. Con el mismo criterio que en la iteración 17, nos quedamos con la iteración 16 (`distance` sin baseline) como configuración final.
+
+---
+
+## Iteración 19 · `it19_ref`
+
+**Hipótesis.** REINFORCE solo aprende al acabar cada partida. A2C y PPO usan un crítico y actualizan con trozos cortos de experiencia, así que deberían aprovechar mejor los mismos pasos. PPO, además, limita cuánto cambia la política en cada actualización.
+
+**Cambio.** Solo el algoritmo: A2C y PPO (SB3) con la configuración final (obs custom, recompensa `distance`). Mismas semillas y pasos que la iteración 16, que es la referencia.
+
+```bash
+python experiments_3/lab_3_3_referencia_sb3.py --obs custom --reward distance --seeds 2-6 --steps 200000 --tag it19_ref
+```
+
+**Predicción.** PPO > A2C ≥ REINFORCE (9,55 manzanas).
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it19_ref_a2c | A2C | custom | distance | 5 | 200.000 | 14,66 | [12,82, 16,55] | 14,29 | 0 % | 100 % | 0 % | algoritmo |
+| it19_ref_ppo | PPO | custom | distance | 5 | 200.704 | 22,15 | [21,30, 22,96] | 22,32 | 0 % | 100 % | 0 % | algoritmo |
+
+Frente a REINFORCE con el mismo diseño (it16, 9,55 manzanas), A2C sube a 14,66 y PPO a 22,15, más del doble. Los intervalos no se solapan, así que la diferencia es clara. La predicción se cumple (PPO > A2C > REINFORCE). PPO es además el más estable (intervalo más estrecho). Con A2C y PPO ya no hay finales por hambre, el 100 % acaba contra el cuerpo. (La semilla 5 de PPO se interrumpió a 175 000 pasos y se relanzó.)
+
+**Decisión.** A2C y PPO superan claramente a REINFORCE porque aprenden en cada paso con un crítico. El límite ahora es la observación: solo ve las casillas vecinas y no anticipa cuándo se encierra. En la iteración 20 probamos el tamaño del tablero con REINFORCE.
