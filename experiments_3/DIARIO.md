@@ -482,7 +482,7 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --basel
 
 **Hipótesis.** REINFORCE solo aprende al acabar cada partida. A2C y PPO usan un crítico y actualizan con trozos cortos de experiencia, así que deberían aprovechar mejor los mismos pasos. PPO, además, limita cuánto cambia la política en cada actualización.
 
-**Cambio.** Solo el algoritmo: A2C y PPO (SB3) con la configuración final (obs custom, recompensa `distance`). Mismas semillas y pasos que la iteración 16, que es la referencia.
+**Cambio.** Solo el algoritmo: A2C y PPO (SB3) con la configuración final (obs custom, recompensa `distance`). Mismas semillas y pasos que la iteración 16.
 
 ```bash
 python experiments_3/lab_3_3_referencia_sb3.py --obs custom --reward distance --seeds 2-6 --steps 200000 --tag it19_ref
@@ -497,6 +497,30 @@ python experiments_3/lab_3_3_referencia_sb3.py --obs custom --reward distance --
 | it19_ref_a2c | A2C | custom | distance | 5 | 200.000 | 14,66 | [12,82, 16,55] | 14,29 | 0 % | 100 % | 0 % | algoritmo |
 | it19_ref_ppo | PPO | custom | distance | 5 | 200.704 | 22,15 | [21,30, 22,96] | 22,32 | 0 % | 100 % | 0 % | algoritmo |
 
-Frente a REINFORCE con el mismo diseño (it16, 9,55 manzanas), A2C sube a 14,66 y PPO a 22,15, más del doble. Los intervalos no se solapan, así que la diferencia es clara. La predicción se cumple (PPO > A2C > REINFORCE). PPO es además el más estable (intervalo más estrecho). Con A2C y PPO ya no hay finales por hambre, el 100 % acaba contra el cuerpo. (La semilla 5 de PPO se interrumpió a 175 000 pasos y se relanzó.)
+Frente a REINFORCE con el mismo diseño (iteración 16, 9,55 manzanas), A2C sube a 14,66 y PPO a 22,15, más del doble. Los intervalos no se solapan, así que la diferencia es clara. La predicción se cumple (PPO > A2C > REINFORCE). PPO es además el más estable (intervalo más estrecho). Con A2C y PPO ya no hay finales por hambre, el 100 % acaba contra el cuerpo. 
 
 **Decisión.** A2C y PPO superan claramente a REINFORCE porque aprenden en cada paso con un crítico. El límite ahora es la observación: solo ve las casillas vecinas y no anticipa cuándo se encierra. En la iteración 20 probamos el tamaño del tablero con REINFORCE.
+
+---
+
+## Iteración 20 · `it20_tablero8`
+
+**Hipótesis.** En la iteración 16 la mayoría de partidas acaban contra el cuerpo. Un tablero más pequeño acerca la manzana y facilita aprender, pero deja menos espacio, así que la serpiente se encerrará antes.
+
+**Cambio.** Solo el tamaño del tablero, pasa a ser de 12 × 12 a 8 × 8, con la configuración final de REINFORCE. Mismas semillas y pasos.
+
+```bash
+python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --grid 8 --seeds 2-6 --steps 200000 --tag it20_tablero8
+```
+
+**Predicción.** Menos finales por hambre y más por cuerpo. Puede que las manzanas bajen, porque en 8 × 8 caben menos.
+
+**Resultado.**
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it20_tablero8 | REINFORCE | custom | distance | 5 | 200.031 | 10,64 | [8,69, 12,56] | 10,74 | 1 % | 84 % | 16 % | algoritmo, tablero |
+
+La referencia es la iteración 16 (9,55 manzanas en 12 × 12), de la que solo cambia el tablero. Las manzanas suben ligeramente, pero los intervalos se solapan, así que no hay diferencia clara. Se cumple la predicción de los finales: el hambre baja del 26 % al 16 % y el cuerpo sube del 74 % al 84 %. En el GIF vemos que la serpiente come 7 manzanas y acaba chocando con su cuerpo, igual que la mayoría de partidas de la tabla.
+
+**Decisión.** Reducir el tablero no cambia las manzanas, solo hace que el agente se encierre antes.
