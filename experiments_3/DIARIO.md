@@ -1,7 +1,8 @@
 # Diario de iteraciones · REINFORCE en el Snake
 
 Nombre: Giovanna Lani, Sofía Fernández, Patricia Rodríguez, Joana Artetxe, Gaizka Carrasco
-Uso de asistentes de IA (para qué y en qué partes):
+
+Uso de asistentes de IA (para qué y en qué partes): Usamos la IA para revisar el código y resolver dudas sobre los experimentos. También lo usamos de apoyo durante las iteraciones.
 
 ## Iteración 1 · `it01_original`
 
@@ -524,3 +525,27 @@ python experiments_3/lab_3_3_reinforce.py --obs custom --reward distance --grid 
 La referencia es la iteración 16 (9,55 manzanas en 12 × 12), de la que solo cambia el tablero. Las manzanas suben ligeramente, pero los intervalos se solapan, así que no hay diferencia clara. Se cumple la predicción de los finales: el hambre baja del 26 % al 16 % y el cuerpo sube del 74 % al 84 %. En el GIF vemos que la serpiente come 7 manzanas y acaba chocando con su cuerpo, igual que la mayoría de partidas de la tabla.
 
 **Decisión.** Reducir el tablero no cambia las manzanas, solo hace que el agente se encierre antes.
+
+| Iteración | Algoritmo | Obs | Recompensa | Semillas | Pasos | Manzanas | IC 95 % | IQM | Pared | Cuerpo | Hambre | Cambia respecto a la anterior |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| it01_original | REINFORCE | original | sparse | 2 | 100.028 | 0,09 | [0,07, 0,12] | 0,09 | 100 % | 0 % | 0 % | punto de partida |
+| it02_peligro | REINFORCE | custom | sparse | 2 | 100.726 | 9,48 | [6,82, 12,13] | 9,48 | 1 % | 50 % | 49 % | obs |
+| it03_libres | REINFORCE | custom | sparse | 2 | 100.053 | 0,54 | [0,37, 0,72] | 0,54 | 0 % | 0 % | 100 % | código de la observación |
+| it04_penalizacion | REINFORCE | custom | custom | 2 | 100.123 | 4,90 | [4,62, 5,18] | 4,90 | 1 % | 13 % | 86 % | recompensa, código de la observación |
+| it05_baseline | REINFORCE + baseline | custom | sparse | 2 | 100.156 | 3,69 | [0,98, 6,40] | 3,69 | 2 % | 13 % | 84 % | baseline, recompensa, código de la observación |
+| it06_sin_direccion | REINFORCE | custom | sparse | 2 | 100.259 | 1,75 | [1,17, 2,33] | 1,75 | 1 % | 4 % | 95 % | baseline, código de la observación |
+| it07_lote32 | REINFORCE | custom | sparse | 2 | 100.588 | 1,84 | [0,37, 3,32] | 1,84 | 0 % | 4 % | 96 % | código de la observación, partidas por lote |
+| it08_lote4 | REINFORCE | custom | sparse | 2 | 100.171 | 7,64 | [4,52, 10,77] | 7,64 | 0 % | 22 % | 78 % | partidas por lote |
+| it09_lr_bajo | REINFORCE | custom | sparse | 2 | 100.273 | 0,72 | [0,55, 0,90] | 0,72 | 1 % | 1 % | 98 % | código de la observación, lr, partidas por lote |
+| it10_lr_alto | REINFORCE | custom | sparse | 2 | 100.651 | 6,55 | [6,47, 6,63] | 6,55 | 8 % | 28 % | 64 % | lr |
+| it11_sin_normalizar | REINFORCE | custom | sparse | 2 | 100.141 | 0,21 | [0,08, 0,33] | 0,21 | 54 % | 1 % | 45 % | lr, normalización |
+| it12_mas_neuronas | REINFORCE | custom | sparse | 2 | 100.470 | 7,52 | [7,17, 7,87] | 7,52 | 2 % | 37 % | 62 % | neuronas, normalización |
+| it13_gamma_bajo | REINFORCE | custom | sparse | 2 | 100.414 | 8,27 | [7,62, 8,93] | 8,27 | 2 % | 38 % | 60 % | γ, neuronas |
+| it14_gamma_alto | REINFORCE | custom | sparse | 2 | 100.033 | 6,67 | [4,88, 8,45] | 6,67 | 1 % | 28 % | 71 % | γ |
+| it15_recompensa_distancia | REINFORCE | custom | distance | 2 | 100.001 | 9,25 | [8,33, 10,17] | 9,25 | 1 % | 86 % | 13 % | recompensa, γ |
+| it16_distance_mas_semillas | REINFORCE | custom | distance | 5 | 200.372 | 9,55 | [8,38, 10,74] | 9,57 | 0 % | 74 % | 26 % | pasos |
+| it17_sparse_control | REINFORCE | custom | sparse | 5 | 200.249 | 9,65 | [5,46, 12,58] | 11,07 | 3 % | 43 % | 54 % | recompensa |
+| it18_baseline | REINFORCE + baseline | custom | distance | 5 | 200.290 | 9,96 | [7,99, 12,12] | 9,76 | 0 % | 78 % | 22 % | baseline, recompensa |
+| it19_ref_a2c | A2C | custom | distance | 5 | 200.000 | 14,66 | [12,82, 16,55] | 14,29 | 0 % | 100 % | 0 % | algoritmo |
+| it19_ref_ppo | PPO | custom | distance | 5 | 200.704 | 22,15 | [21,30, 22,96] | 22,32 | 0 % | 100 % | 0 % | algoritmo |
+| it20_tablero8 | REINFORCE | custom | distance | 5 | 200.031 | 10,64 | [8,69, 12,56] | 10,74 | 1 % | 84 % | 16 % | algoritmo, tablero |
